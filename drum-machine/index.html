@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drum Machine</title>
+<style>
+body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #111827; }
+#drum-machine { background: #1e293b; padding: 24px; border-radius: 12px; text-align: center; }
+#display { color: #f59e0b; font-size: 1.3rem; margin-bottom: 16px; min-height: 28px; }
+#pads { display: grid; grid-template-columns: repeat(3, 80px); gap: 10px; }
+.drum-pad { background: #334155; color: #fff; border: 0; height: 80px; font-size: 1.4rem; border-radius: 8px; cursor: pointer; }
+.drum-pad:active { background: #f59e0b; color: #111827; }
+</style>
+</head>
+<body>
+<div id="drum-machine">
+  <div id="display">Press a pad</div>
+  <div id="pads"></div>
+</div>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>
+const pads = [
+  { key: "Q", name: "Heater-1", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-1.mp3" },
+  { key: "W", name: "Heater-2", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-2.mp3" },
+  { key: "E", name: "Heater-3", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-3.mp3" },
+  { key: "A", name: "Heater-4", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-4_1.mp3" },
+  { key: "S", name: "Clap", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Heater-6.mp3" },
+  { key: "D", name: "Open-HH", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Dsc_Oh.mp3" },
+  { key: "Z", name: "Kick-n'-Hat", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Kick_n_Hat.mp3" },
+  { key: "X", name: "Kick", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/RP4_KICK_1.mp3" },
+  { key: "C", name: "Closed-HH", src: "https://cdn.freecodecamp.org/testable-projects-fcc/audio/Cev_H2.mp3" }
+];
+const padsEl = document.getElementById("pads");
+const display = document.getElementById("display");
+function playPad(pad) {
+  const audio = document.getElementById(pad.key);
+  audio.currentTime = 0;
+  audio.play();
+  display.textContent = pad.name;
+}
+pads.forEach((pad) => {
+  const btn = document.createElement("button");
+  btn.className = "drum-pad";
+  btn.id = pad.name;
+  btn.textContent = pad.key;
+  const audio = document.createElement("audio");
+  audio.className = "clip";
+  audio.id = pad.key;
+  audio.src = pad.src;
+  btn.appendChild(audio);
+  btn.addEventListener("click", () => playPad(pad));
+  padsEl.appendChild(btn);
+});
+document.addEventListener("keydown", (e) => {
+  const pad = pads.find((p) => p.key === e.key.toUpperCase());
+  if (pad) playPad(pad);
+});
+</script>
+</body>
+</html>
