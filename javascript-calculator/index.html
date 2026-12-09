@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript Calculator</title>
+<style>
+body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f4f4f9; }
+#calculator { background: #1e293b; padding: 20px; border-radius: 12px; width: 300px; }
+#display { background: #0f172a; color: #f59e0b; font-size: 1.6rem; text-align: right; padding: 14px; border-radius: 8px; margin-bottom: 12px; min-height: 36px; word-break: break-all; }
+#keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#keys button { padding: 16px 0; font-size: 1.1rem; border: 0; border-radius: 8px; background: #334155; color: #fff; cursor: pointer; }
+#equals { grid-row: span 2; background: #f59e0b; color: #111827; }
+#zero { grid-column: span 2; }
+</style>
+</head>
+<body>
+<div id="calculator">
+  <div id="display">0</div>
+  <div id="keys">
+    <button id="clear">AC</button>
+    <button id="divide">/</button>
+    <button id="multiply">*</button>
+    <button id="seven">7</button>
+    <button id="eight">8</button>
+    <button id="nine">9</button>
+    <button id="subtract">-</button>
+    <button id="four">4</button>
+    <button id="five">5</button>
+    <button id="six">6</button>
+    <button id="add">+</button>
+    <button id="one">1</button>
+    <button id="two">2</button>
+    <button id="three">3</button>
+    <button id="equals">=</button>
+    <button id="zero">0</button>
+    <button id="decimal">.</button>
+  </div>
+</div>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>
+const display = document.getElementById("display");
+let tokens = [];
+let current = "0";
+let evaluated = false;
+let lastWasOperator = false;
+function show(v) { display.textContent = v; }
+function inputDigit(d) {
+  if (evaluated) { tokens = []; current = d; evaluated = false; }
+  else if (lastWasOperator) { current = d; lastWasOperator = false; }
+  else if (current === "-") current = "-" + d;
+  else if (current === "0") current = d;
+  else current += d;
+  show(current);
+}
+function inputDecimal() {
+  if (evaluated) { tokens = []; current = "0."; evaluated = false; }
+  else if (lastWasOperator) { current = "0."; lastWasOperator = false; }
+  else if (current === "-") current = "-0.";
+  else if (!current.includes(".")) current += ".";
+  show(current);
+}
+function inputOperator(op) {
+  if (evaluated) { tokens = [parseFloat(current)]; evaluated = false; tokens.push(op); lastWasOperator = true; show(op); return; }
+  if (current === "-") {
+    if (op === "-") { show("-"); return; }
+    tokens[tokens.length - 1] = op; lastWasOperator = true; current = "0"; show(op); return;
+  }
+  if (lastWasOperator) {
+    if (op === "-") { current = "-"; lastWasOperator = false; show("-"); return; }
+    tokens[tokens.length - 1] = op; show(op); return;
+  }
+  tokens.push(parseFloat(current));
+  tokens.push(op);
+  lastWasOperator = true;
+  show(op);
+}
+function evaluateTokens(t) {
+  const nums = [];
+  const ops = [];
+  t.forEach(function(x) { if (typeof x === "number") nums.push(x); else ops.push(x); });
+  for (let i = 0; i < ops.length; i++) {
+    if (ops[i] === "*" || ops[i] === "/") {
+      nums[i] = ops[i] === "*" ? nums[i] * nums[i + 1] : nums[i] / nums[i + 1];
+      nums.splice(i + 1, 1); ops.splice(i, 1); i--;
+    }
+  }
+  let result = nums[0] || 0;
+  ops.forEach(function(op, i) { result = op === "+" ? result + nums[i + 1] : result - nums[i + 1]; });
+  return Math.round(result * 1e10) / 1e10;
+}
+function equals() {
+  if (lastWasOperator) tokens.pop();
+  else tokens.push(current === "-" ? 0 : parseFloat(current));
+  const result = evaluateTokens(tokens);
+  current = String(result);
+  tokens = [];
+  evaluated = true;
+  lastWasOperator = false;
+  show(current);
+}
+function clearAll() { tokens = []; current = "0"; evaluated = false; lastWasOperator = false; show("0"); }
+const digitMap = { zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9" };
+Object.entries(digitMap).forEach(function(pair) { document.getElementById(pair[0]).addEventListener("click", function() { inputDigit(pair[1]); }); });
+document.getElementById("decimal").addEventListener("click", inputDecimal);
+document.getElementById("add").addEventListener("click", function() { inputOperator("+"); });
+document.getElementById("subtract").addEventListener("click", function() { inputOperator("-"); });
+document.getElementById("multiply").addEventListener("click", function() { inputOperator("*"); });
+document.getElementById("divide").addEventListener("click", function() { inputOperator("/"); });
+document.getElementById("equals").addEventListener("click", equals);
+document.getElementById("clear").addEventListener("click", clearAll);
+show("0");
+</script>
+</body>
+</html>
