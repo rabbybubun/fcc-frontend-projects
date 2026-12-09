@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Quote Machine</title>
+<style>
+body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f4f4f9; }
+#quote-box { background: #fff; padding: 32px; border-radius: 10px; max-width: 520px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+#text { font-size: 1.4rem; }
+#author { color: #555; }
+#new-quote { background: #1e293b; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; cursor: pointer; margin-left: 12px; }
+</style>
+</head>
+<body>
+<div id="quote-box">
+  <p id="text"></p>
+  <p id="author"></p>
+  <a id="tweet-quote" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener">Tweet</a>
+  <button id="new-quote">New Quote</button>
+</div>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>
+const quotes = [
+  { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+  { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+  { text: "Whether you think you can or you think you can't, you're right.", author: "Henry Ford" },
+  { text: "The best time to plant a tree was 20 years ago. The second best time is now.", author: "Chinese Proverb" },
+  { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+  { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs" },
+  { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+  { text: "Strive not to be a success, but rather to be of value.", author: "Albert Einstein" }
+];
+const textEl = document.getElementById("text");
+const authorEl = document.getElementById("author");
+const tweetEl = document.getElementById("tweet-quote");
+let lastIndex = -1;
+function showQuote() {
+  let i;
+  do { i = Math.floor(Math.random() * quotes.length); } while (i === lastIndex);
+  lastIndex = i;
+  const q = quotes[i];
+  textEl.textContent = q.text;
+  authorEl.textContent = "- " + q.author;
+  tweetEl.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent('"' + q.text + '" ' + q.author);
+}
+document.getElementById("new-quote").addEventListener("click", showQuote);
+showQuote();
+</script>
+</body>
+</html>
