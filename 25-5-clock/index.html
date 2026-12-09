@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>25 + 5 Clock</title>
+<style>
+body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #1e293b; color: #fff; }
+#clock { text-align: center; }
+#time-left { font-size: 3rem; margin: 16px 0; }
+button { margin: 6px; padding: 10px 16px; font-size: 1rem; border: 0; border-radius: 8px; background: #f59e0b; color: #111827; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="clock">
+  <div id="break-label">Break Length</div>
+  <button id="break-decrement">-</button>
+  <span id="break-length">5</span>
+  <button id="break-increment">+</button>
+  <div id="session-label">Session Length</div>
+  <button id="session-decrement">-</button>
+  <span id="session-length">25</span>
+  <button id="session-increment">+</button>
+  <div id="timer-label">Session</div>
+  <div id="time-left">25:00</div>
+  <button id="start_stop">Start/Stop</button>
+  <button id="reset">Reset</button>
+  <audio id="beep" src="https://cdn.freecodecamp.org/testable-projects-fcc/audio/BeepSound.wav"></audio>
+</div>
+<script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+<script>
+let breakLength = 5;
+let sessionLength = 25;
+let timeLeft = sessionLength * 60;
+let timerType = "Session";
+let running = false;
+let intervalId = null;
+const breakLengthEl = document.getElementById("break-length");
+const sessionLengthEl = document.getElementById("session-length");
+const timerLabelEl = document.getElementById("timer-label");
+const timeLeftEl = document.getElementById("time-left");
+const beep = document.getElementById("beep");
+function format(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function render() {
+  breakLengthEl.textContent = breakLength;
+  sessionLengthEl.textContent = sessionLength;
+  timerLabelEl.textContent = timerType;
+  timeLeftEl.textContent = format(timeLeft);
+}
+function tick() {
+  if (timeLeft === 0) {
+    beep.play();
+    if (timerType === "Session") { timerType = "Break"; timeLeft = breakLength * 60; }
+    else { timerType = "Session"; timeLeft = sessionLength * 60; }
+    render();
+    return;
+  }
+  timeLeft--;
+  render();
+}
+function toggle() {
+  if (running) { clearInterval(intervalId); running = false; }
+  else { running = true; intervalId = setInterval(tick, 1000); }
+}
+function reset() {
+  clearInterval(intervalId);
+  running = false;
+  breakLength = 5;
+  sessionLength = 25;
+  timerType = "Session";
+  timeLeft = sessionLength * 60;
+  beep.pause();
+  beep.currentTime = 0;
+  render();
+}
+document.getElementById("break-increment").addEventListener("click", function() { if (running) return; if (breakLength < 60) breakLength++; if (timerType === "Break") timeLeft = breakLength * 60; render(); });
+document.getElementById("break-decrement").addEventListener("click", function() { if (running) return; if (breakLength > 1) breakLength--; if (timerType === "Break") timeLeft = breakLength * 60; render(); });
+document.getElementById("session-increment").addEventListener("click", function() { if (running) return; if (sessionLength < 60) sessionLength++; if (timerType === "Session") timeLeft = sessionLength * 60; render(); });
+document.getElementById("session-decrement").addEventListener("click", function() { if (running) return; if (sessionLength > 1) sessionLength--; if (timerType === "Session") timeLeft = sessionLength * 60; render(); });
+document.getElementById("start_stop").addEventListener("click", toggle);
+document.getElementById("reset").addEventListener("click", reset);
+render();
+</script>
+</body>
+</html>
